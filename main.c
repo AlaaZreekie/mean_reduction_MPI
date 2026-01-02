@@ -64,6 +64,25 @@ int main(int argc, char** argv) {
     
     printf("[Process %d] Local Mean: %.4f\n", world_rank, local_mean);
 
+
+    // 7. Requirement 3: Global Average
+    // We sum all local_sums to get the global_sum
+    double global_sum = 0.0;
+    MPI_Reduce(&local_sum, &global_sum, 1, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+
+    if (world_rank == 0) {
+        double final_mean = global_sum / N;
+        printf("----------------------------------------\n");
+        printf("FINAL RESULT: Global Mean = %.4f\n", final_mean);
+        printf("----------------------------------------\n");
+    }
+
+    // 8. Cleanup Memory
+    if (global_data) free(global_data);
+    free(local_data);
+    free(send_counts);
+    free(displs);
+
     MPI_Finalize();
     return 0;
 }
