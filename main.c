@@ -11,10 +11,6 @@ int main(int argc, char** argv) {
     int world_size;
     MPI_Comm_size(MPI_COMM_WORLD, &world_size);
 
-    if (world_rank == 0) {
-        printf("MPI Environment initialized. Processes: %d\n", world_size);
-    }
-
     int N = 1000;
     double *global_data = NULL;
 
