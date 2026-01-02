@@ -42,6 +42,28 @@ int main(int argc, char** argv) {
         sum += send_counts[i];
     }
 
+    // 3. Allocate local buffer
+    int local_count = send_counts[world_rank];
+    double *local_data = (double*)malloc(local_count * sizeof(double));
+
+    // 4. Scatter data
+    MPI_Scatterv(global_data, send_counts, displs, MPI_DOUBLE,
+                    local_data, local_count, MPI_DOUBLE,
+                    0, MPI_COMM_WORLD);
+
+    // 5. Requirement 1: Print received elements (First 5 for brevity)
+    printf("[Process %d] Received %d elements: %.2f %.2f ...\n", 
+            world_rank, local_count, local_data[0], local_data[1]);
+
+    // 6. Requirement 2: Calculate Local Average
+    double local_sum = 0.0;
+    for (int i = 0; i < local_count; i++) {
+        local_sum += local_data[i];
+    }
+    double local_mean = (local_count > 0) ? (local_sum / local_count) : 0.0;
+    
+    printf("[Process %d] Local Mean: %.4f\n", world_rank, local_mean);
+
     MPI_Finalize();
     return 0;
 }
